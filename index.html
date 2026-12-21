@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Feliz Navidad OTI</title>
-<meta name="claude:search" content="Tarjeta navideña animada para celular, de la Oficina de Tecnología de la Información. Muestra un árbol de Navidad en 3D hecho de ceros y unos que gira con el dedo, esferas que revelan nombres del equipo, nieve y tres ardillas con gorros navideños de colores. Azul cobalto, nieve blanca y rojo. Christmas e-card, saludo institucional.">
+<meta name="claude:search" content="Tarjeta navideña animada para celular, de la Oficina de Tecnología de la Información. Muestra un árbol de Navidad en 3D hecho de ceros y unos que gira con el dedo, esferas que revelan nombres del equipo, nieve y tres ardillas con gorros navideños de colores, con un botón para escuchar música. Azul cobalto, nieve blanca y rojo. Christmas e-card, saludo institucional.">
 <meta name="theme-color" content="#0b1c8c">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
@@ -72,6 +72,18 @@ footer p{max-width:22em;margin:auto;font:500 clamp(18px,5vw,24px)/1.35 Unbounded
   <p>Cada esfera del árbol es una persona de nuestro equipo. Toca un nombre para encontrarla.</p>
   <ul id="list"></ul>
 </section>
+<style>
+.music{position:fixed;z-index:9;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--red);color:#fff;font:600 16px Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(5,12,60,.35)}
+.music:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.music svg{width:26px;height:26px;fill:currentColor}
+.music .pa,.music.on .pl{display:none}.music.on .pa{display:block}
+.music.on{background:var(--ink)}
+.music span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.music:not(.on)::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--red);animation:ping 1.8s ease-out infinite}
+@keyframes ping{from{opacity:.8;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
+</style>
+<button class="music" id="music" type="button" aria-pressed="false"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5A3 3 0 1 1 7 15.7V4l12-2v13.5a3 3 0 1 1-2-2.8V6.3L9 7.6Z"/></svg><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span id="mlabel">Reproducir música</span></button>
+<audio id="song" src="musica.mp3" loop preload="none"></audio>
 <footer><p>Juntos seguiremos transformando el futuro con tecnología y compromiso.</p></footer>
 
 <script>
@@ -136,6 +148,10 @@ cv.onpointercancel=()=>drag=null;
 const io=new IntersectionObserver(e=>on=e[0].isIntersecting);io.observe(cv);
 const ro=new ResizeObserver(size);ro.observe($('scene'));size();document.fonts?.ready.then(size);
 if(still)draw(0);else requestAnimationFrame(tick);
+const song=$('song'),mb=$('music');let fade;
+mb.onclick=()=>{if(song.paused){song.volume=0;song.play().then(()=>{mb.classList.add('on');mb.setAttribute('aria-pressed','true');$('mlabel').textContent='Pausar música';clearInterval(fade);fade=setInterval(()=>{song.volume=Math.min(1,song.volume+.08);if(song.volume>=1)clearInterval(fade)},80)}).catch(()=>{})}else{song.pause();mb.classList.remove('on');mb.setAttribute('aria-pressed','false');$('mlabel').textContent='Reproducir música'}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!song.paused)mb.click()});
+
 }
 </script>
 </body>
